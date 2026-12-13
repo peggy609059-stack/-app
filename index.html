@@ -1,1 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智慧醫療與長照輔具｜國內外展覽公告網</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
 
+  <!-- 頂部導覽列 -->
+  <header class="bg-teal-700 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-6">
+      <h1 class="text-2xl md:text-3xl font-bold tracking-wide">國內外醫療與長照展覽公告</h1>
+      <p class="text-teal-100 text-sm mt-1">自動彙整：輔具・長照・遠距醫療・智慧醫療 最新展會情報</p>
+      <div class="mt-3 text-xs text-teal-200" id="last-updated">資料狀態：載入中...</div>
+    </div>
+  </header>
+
+  <!-- 篩選控制區 -->
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 space-y-4">
+      
+      <!-- 領域篩選按鈕 -->
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">展覽領域</span>
+        <div class="flex flex-wrap gap-2" id="category-filters">
+          <button data-cat="ALL" class="cat-btn active px-4 py-2 rounded-lg text-sm font-medium bg-teal-600 text-white transition">全部領域</button>
+          <button data-cat="輔具" class="cat-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">輔具</button>
+          <button data-cat="長照" class="cat-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">長照</button>
+          <button data-cat="遠距醫療" class="cat-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">遠距醫療</button>
+          <button data-cat="智慧醫療" class="cat-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">智慧醫療</button>
+        </div>
+      </div>
+
+      <!-- 地區與搜尋 -->
+      <div class="flex flex-col sm:flex-row gap-4 pt-2 border-t border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">地區：</span>
+          <select id="region-filter" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="ALL">國內 + 國外</option>
+            <option value="國內">僅國內展覽</option>
+            <option value="國外">僅國外展覽</option>
+          </select>
+        </div>
+        <div class="flex-1">
+          <input type="text" id="search-input" placeholder="輸入展覽名稱或關鍵字搜尋..." 
+                 class="w-full border border-slate-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+      </div>
+    </div>
+
+    <!-- 筆數統計 -->
+    <div class="flex justify-between items-center mb-4">
+      <p class="text-sm text-slate-600">符合條件的展覽共 <span id="result-count" class="font-bold text-teal-700">0</span> 筆</p>
+    </div>
+
+    <!-- 展覽列表容器 -->
+    <div id="expo-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </main>
+
+  <script>
+    let allExpos = [];
+    let currentCategory = 'ALL';
+    let currentRegion = 'ALL';
+    let searchQuery = '';
+
+    async function loadExpos() {
+      const listEl = document.getElementById('expo-list');
+      const updatedEl = document.getElementById('last-updated');
+      try {
+        // 加上時間戳避免瀏覽器快取舊資料
+        const res = await fetch(`./expos.json?t=${new Date().getTime()}`);
+        if (!res.ok) throw new Error('尚未產生資料檔');
+        const data = await res.json();
+        allExpos = data.expos || [];
+        updatedEl.textContent = `系統最後自動更新時間：${data.last_updated} (UTC)`;
+        renderExpos();
+      } catch (err) {
+        updatedEl.textContent = '系統狀態：等待首次排程抓取資料';
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500">
+            目前尚未有展覽資料，請至 GitHub Actions 手動觸發一次更新排程，或等待自動排程執行。
+          </div>`;
+      }
+    }
+
+    function renderExpos() {
+      const listEl = document.getElementById('expo-list');
+      const countEl = document.getElementById('result-count');
+
+      const filtered = allExpos.filter(item => {
+        const matchCat = currentCategory === 'ALL' || (item.tags && item.tags.includes(currentCategory));
+        const matchReg = currentRegion === 'ALL' || item.region === currentRegion;
+        const matchSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchReg && matchSearch;
+      });
+
+      countEl.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500">
+            目前沒有符合此篩選條件的展覽資訊。
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(expo => {
+        const regionBadge = expo.region === '國內' 
+          ? 'bg-emerald-100 text-emerald-800' 
+          : 'bg-indigo-100 text-indigo-800';
+        
+        const tagBadges = (expo.tags || []).map(tag => 
+          `<span class="bg-slate-100 text-slate-700 text-xs px-2.5 py-0.5 rounded-full font-medium">${tag}</span>`
+        ).join('');
+
+        return `
+          <article class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded ${regionBadge}">${expo.region}</span>
+                <span class="text-xs text-slate-400">公告日期：${expo.date}</span>
+              </div>
+              <h2 class="text-lg font-bold text-slate-800 leading-snug mb-3">
+                <a href="${expo.link}" target="_blank" rel="noopener noreferrer" class="hover:text-teal-700 transition">
+                  ${expo.title}
+                </a>
+              </h2>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">${tagBadges}</div>
+              <a href="${expo.link}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-teal-600 hover:text-teal-800 shrink-0">
+                查看詳情 →
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 綁定領域按鈕事件
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.classList.remove('bg-teal-600', 'text-white');
+          b.classList.add('bg-slate-100', 'text-slate-700');
+        });
+        e.target.classList.remove('bg-slate-100', 'text-slate-700');
+        e.target.classList.add('bg-teal-600', 'text-white');
+        currentCategory = e.target.dataset.cat;
+        renderExpos();
+      });
+    });
+
+    // 綁定地區與搜尋事件
+    document.getElementById('region-filter').addEventListener('change', (e) => {
+      currentRegion = e.target.value;
+      renderExpos();
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderExpos();
+    });
+
+    loadExpos();
+  </script>
+</body>
+</html>
