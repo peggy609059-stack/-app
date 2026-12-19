@@ -24,24 +24,21 @@ document.querySelector('#clear-filters').addEventListener('click',()=>{document.
 document.querySelector('#today-label').textContent=`${new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',timeZone:'Asia/Taipei'}).format(new Date())}`;
 renderEvents();
 
-// Public Google News RSS is refreshed every 30 minutes; curated event cards always link to organizers.
-const feedQuery='(medical exhibition OR healthcare expo OR assistive technology exhibition OR digital health expo) 2027';
+// GitHub Actions refreshes news.json every day at 08:00 Taiwan time.
 async function refreshFeed(){
  const button=document.querySelector('#refresh-button');button.classList.add('loading');
- const feedUrl=`https://news.google.com/rss/search?q=${encodeURIComponent(feedQuery)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
- const api=`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
  try{
-  const response=await fetch(api,{signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('feed unavailable');
-  const data=await response.json();if(data.status!=='ok')throw Error('feed unavailable');
-  const items=(data.items||[]).slice(0,6);
-  document.querySelector('#news-grid').innerHTML=items.length?items.map(item=>{const host=(()=>{try{return new URL(item.link).hostname.replace(/^www\./,'')}catch{return '公開消息'}})();const d=new Date(item.pubDate);return `<article class="news-card"><span class="news-source">${host.toUpperCase()}</span><h3>${escapeHtml(item.title)}</h3><div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto"><a href="${safeUrl(item.link)}" target="_blank" rel="noopener">閱讀消息 ↗</a><time>${Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('zh-TW',{month:'2-digit',day:'2-digit'}).format(d)}</time></div></article>`}).join(''):'<div class="feed-empty">暫無新消息。展覽日期與官方連結仍可於上方展覽列表查看。</div>';
-  document.querySelector('#sync-time').textContent=`剛剛更新 · 每 30 分鐘同步`;
+  const response=await fetch(`news.json?t=${Date.now()}`,{cache:'no-store'});if(!response.ok)throw Error('feed unavailable');
+  const data=await response.json(),items=(data.items||[]).slice(0,6);
+  document.querySelector('#news-grid').innerHTML=items.length?items.map(item=>{const host=escapeHtml(item.source||'公開消息');const d=new Date(item.published_at);return `<article class="news-card"><span class="news-source">${host.toLocaleUpperCase()}</span><h3>${escapeHtml(item.title)}</h3><div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto"><a href="${safeUrl(item.link)}" target="_blank" rel="noopener">閱讀消息 ↗</a><time>${Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('zh-TW',{month:'2-digit',day:'2-digit'}).format(d)}</time></div></article>`}).join(''):'<div class="feed-empty">今日同步暫無新消息。展覽日期與官方連結仍可於上方展覽列表查看。</div>';
+  const syncedAt=new Date(data.generated_at);
+  document.querySelector('#sync-time').textContent=Number.isNaN(syncedAt.getTime())?'每日 08:00（台灣時間）自動更新':`更新於 ${new Intl.DateTimeFormat('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Taipei'}).format(syncedAt)} · 每日 08:00 自動同步`;
  }catch{
-  document.querySelector('#news-grid').innerHTML='<div class="feed-empty">即時消息暫時無法連線。官方展覽清單仍可正常瀏覽，請點選上方展覽卡前往主辦單位網站確認最新資訊。</div>';
-  document.querySelector('#sync-time').textContent='即時消息連線中斷 · 稍後自動重試';
+  document.querySelector('#news-grid').innerHTML='<div class="feed-empty">每日消息尚未同步成功。請稍後重試；展覽清單仍可正常瀏覽。</div>';
+  document.querySelector('#sync-time').textContent='等待每日 08:00（台灣時間）同步';
  }finally{button.classList.remove('loading')}
 }
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(s=''){try{const u=new URL(s);return ['https:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
 document.querySelector('#refresh-button').addEventListener('click',refreshFeed);
-refreshFeed();setInterval(refreshFeed,30*60*1000);
+refreshFeed();
