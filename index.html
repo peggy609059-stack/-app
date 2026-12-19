@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f3">
+  <meta name="description" content="自動彙整國內外輔具、長照、遠距醫療與智慧醫療展覽資訊。">
+  <title>展照｜醫療與照護展覽情報</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="展照首頁"><span class="brand-mark"><i></i><i></i><i></i></span><span>展照<span class="brand-dot">.</span></span></a>
+    <nav aria-label="主要導覽"><a class="active" href="#exhibitions">展覽一覽</a><a href="#topics">關注主題</a><a href="#about">資料來源</a></nav>
+    <div class="top-meta"><span class="live-dot"></span>自動同步中 <span class="top-divider"></span><span id="today-label">2027 展期</span></div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span>HEALTHCARE EXHIBITION RADAR</div>
+        <h1>找對展覽，<br><span>看見照護的下一步。</span></h1>
+        <p>國內外醫療與照護展覽，一站掌握。<br>從輔具、長照到遠距與智慧醫療。</p>
+        <a href="#exhibitions" class="hero-cta">探索展覽 <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+        <div class="art-core"><span class="core-cross">+</span><span class="core-label">CARE<br>FORWARD</span></div>
+        <span class="art-tag tag-one">01 / ACCESS</span><span class="art-tag tag-two">02 / CONNECT</span><span class="art-tag tag-three">03 / INTELLIGENCE</span>
+        <div class="art-stamp">NEXT<br>HEALTH<br><b>2027</b></div>
+      </div>
+      <div class="hero-bottom"><span>DISCOVER WHAT'S NEXT IN HEALTHCARE</span><span>01 — 07 / 2027</span></div>
+    </section>
+
+    <section class="topic-strip" id="topics" aria-label="主題分類">
+      <div class="topic-intro"><span class="section-kicker">BROWSE BY TOPIC</span><span>依主題探索</span></div>
+      <button class="topic-chip active" data-topic="all"><span class="chip-icon">✳</span>全部主題 <small>07</small></button>
+      <button class="topic-chip" data-topic="assistive"><span class="chip-icon">↗</span>輔具復健</button>
+      <button class="topic-chip" data-topic="care"><span class="chip-icon">♡</span>長照照護</button>
+      <button class="topic-chip" data-topic="telehealth"><span class="chip-icon">⌁</span>遠距醫療</button>
+      <button class="topic-chip" data-topic="smart"><span class="chip-icon">✣</span>智慧醫療</button>
+    </section>
+
+    <section class="listing" id="exhibitions">
+      <div class="listing-head">
+        <div><div class="section-kicker">THE EXHIBITION CALENDAR</div><h2>接下來的展覽<span class="heading-period"> / 2027</span></h2><p>展期與連結以主辦單位公告為準，點入官網查看最新消息。</p></div>
+        <div class="sync-status"><span class="live-dot"></span><div><b>自動更新</b><small id="sync-time">載入展覽資訊中</small></div><button id="refresh-button" class="refresh-button" aria-label="立即更新" title="立即更新">↻</button></div>
+      </div>
+      <div class="filters" aria-label="篩選展覽">
+        <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="搜尋展名、城市或主題…" aria-label="搜尋展覽"></label>
+        <label class="select-wrap"><span class="filter-label">地區</span><select id="region-filter" aria-label="依地區篩選"><option value="all">全部地區</option><option value="tw">台灣</option><option value="asia">亞洲</option><option value="intl">其他國際</option></select></label>
+        <label class="select-wrap"><span class="filter-label">月份</span><select id="month-filter" aria-label="依月份篩選"><option value="all">全年</option><option value="1">01 月</option><option value="2">02 月</option><option value="3">03 月</option><option value="4">04 月</option><option value="5">05 月</option><option value="6">06 月</option><option value="7">07 月</option><option value="8">08 月</option><option value="9">09 月</option><option value="10">10 月</option><option value="11">11 月</option><option value="12">12 月</option></select></label>
+        <span class="result-count" id="result-count">— 場展覽</span>
+      </div>
+      <div class="event-grid" id="event-grid" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state" hidden><span>⌕</span><h3>沒有符合條件的展覽</h3><p>試試調整主題、地區或搜尋關鍵字。</p><button id="clear-filters">清除篩選</button></div>
+      <div class="feed-note"><span class="feed-icon">↻</span><div><b>展覽公告自動追蹤</b><span>同步醫療展覽最新消息；主辦單位日期更新時，請以官方頁面資訊為準。</span></div><a href="#about">了解資料來源 <span>↗</span></a></div>
+    </section>
+
+    <section class="news-section" id="about">
+      <div class="news-heading"><div><div class="section-kicker">LIVE INDUSTRY UPDATES</div><h2>展覽最新動態</h2><p>公開展覽消息自動彙整，每 30 分鐘更新一次。</p></div><span class="news-auto"><span class="live-dot"></span>LIVE FEED</span></div>
+      <div class="news-grid" id="news-grid"><div class="news-loading"><span class="spinner"></span>正在取得最新展覽消息…</div></div>
+      <div class="source-footnote">展覽基本資料來自主辦單位官方網站；最新動態由 Google News 公開 RSS 彙整。資料僅供參考，報名及出發前請至主辦單位官網確認。</div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#top"><span class="brand-mark"><i></i><i></i><i></i></span><span>展照<span class="brand-dot">.</span></span></a><span>為每一種照護，找到交流現場。</span><span>HEALTHCARE EXHIBITION RADAR · 2027</span></footer>
+</body>
+</html>
