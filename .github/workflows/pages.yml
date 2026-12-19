@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: '3.x'
       - name: Fetch latest exhibition news
-        run: python .github/scripts/fetch_news.py
+        run: python .github/scripts/fetch_news.py/fetch_news.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
