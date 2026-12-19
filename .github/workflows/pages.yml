@@ -34,10 +34,15 @@ jobs:
         run: python .github/scripts/fetch_news.py/fetch_news.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Prepare Pages site
+        run: |
+          mkdir -p _site
+          cp index.html styles.css app.js news.json _site/
+          ls -la _site
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
