@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # GitHub schedules use UTC; 00:00 UTC is 08:00 in Taiwan (UTC+8).
+  schedule:
+    - cron: '0 0 * * *'
 
 permissions:
   contents: read
@@ -23,6 +26,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Fetch latest exhibition news
+        run: python .github/scripts/fetch_news.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
