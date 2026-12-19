@@ -1,9 +1,10 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 import json
+import re
 import xml.etree.ElementTree as ET
 
 
@@ -21,6 +22,9 @@ def main():
         root = ET.fromstring(response.read())
 
     items = []
+    seen = set()
+    cutoff = datetime.now(timezone.utc) - timedelta(days=180)
+    exhibition_terms = ("展覽", "醫療展", "照護展", "expo", "exhibition", "trade fair", "medical fair", "health fair", "rehacare", "medica")
     for item in root.findall("./channel/item")[:30]:
         title = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or "").strip()
@@ -29,9 +33,19 @@ def main():
         if not title or not link or not link.startswith("https://"):
             continue
         try:
-            published_at = parsedate_to_datetime(published).astimezone(timezone.utc).isoformat()
+            published_dt = parsedate_to_datetime(published).astimezone(timezone.utc)
+            if published_dt < cutoff:
+                continue
+            published_at = published_dt.isoformat()
         except (TypeError, ValueError, OverflowError):
             published_at = ""
+        title_lower = title.casefold()
+        if not any(term in title_lower for term in exhibition_terms):
+            continue
+        title_key = re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", title_lower)[:35]
+        if title_key in seen:
+            continue
+        seen.add(title_key)
         items.append({
             "title": title,
             "link": link,
