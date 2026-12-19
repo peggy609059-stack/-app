@@ -5,6 +5,8 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 import json
 import re
+import time
+from urllib.error import HTTPError, URLError
 import xml.etree.ElementTree as ET
 
 
@@ -18,8 +20,17 @@ FEED_URL = (
 
 def main():
     request = Request(FEED_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; ExpoRadar/1.0)"})
-    with urlopen(request, timeout=30) as response:
-        root = ET.fromstring(response.read())
+    for attempt in range(5):
+        try:
+            with urlopen(request, timeout=30) as response:
+                root = ET.fromstring(response.read())
+            break
+        except (HTTPError, URLError, TimeoutError) as error:
+            if attempt == 4:
+                raise
+            delay = 2 ** attempt
+            print(f"RSS request failed ({error}); retrying in {delay}s")
+            time.sleep(delay)
 
     items = []
     seen = set()
